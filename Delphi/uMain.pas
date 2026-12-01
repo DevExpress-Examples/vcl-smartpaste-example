@@ -14,9 +14,9 @@ uses
   cxButtons, dxmdaset, dxAI,  dxAI.Commands.SmartPaste, dxBarBuiltInMenu,
   cxGridCustomPopupMenu, cxGridPopupMenu, System.ImageList, Vcl.ImgList,
   cxImageList, cxCurrencyEdit, dxCore, dxSkinsForm, dxForms, dxAI.Commands.Dialog,
-  SmartCoreAI.Types, System.JSON.Types, System.JSON, SmartCoreAI.Exceptions,
-  SmartCoreAI.Mapping, SmartCoreAI.Driver.Models, SmartCoreAI.Comp,
-  SmartCoreAI.Driver.OpenAI;
+  SmartCoreAI.Comp, SmartCoreAI.Driver.OpenAI, SmartCoreAI.Driver.Gemini,
+  System.JSON.Types, System.JSON, SmartCoreAI.Types, SmartCoreAI.Exceptions,
+  SmartCoreAI.Mapping, SmartCoreAI.Driver.Models;
 
 type
   TForm1 = class(TdxForm)
@@ -126,12 +126,10 @@ procedure TForm1.FormCreate(Sender: TObject);
 var
   Client: TdxAIChatClient;
 begin
-  // OpenAI
-//  Client := TdxSmartCoreAIChatClient.Create(OpenAIDriver);
+  if AIChatAgent1.Model.IsEmpty then
+    AIChatAgent1.Model := 'gpt-5-nano';
 
-  // Google Gemini
-  // Client := TdxSmartCoreAIChatClient.Create(GeminiDriver);
-
+  Client := TdxSmartCoreAIChatClient.Create(AIChatAgent1);
   TdxAIChatClients.AddChatClient(Client);
 
   PopulateItemDescriptions;
