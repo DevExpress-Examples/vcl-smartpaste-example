@@ -14,7 +14,9 @@ uses
   cxButtons, dxmdaset, dxAI,  dxAI.Commands.SmartPaste, dxBarBuiltInMenu,
   cxGridCustomPopupMenu, cxGridPopupMenu, System.ImageList, Vcl.ImgList,
   cxImageList, cxCurrencyEdit, dxCore, dxSkinsForm, dxForms, dxAI.Commands.Dialog,
-  SmartCoreAI.Driver.Gemini, SmartCoreAI.Types, SmartCoreAI.Driver.OpenAI;
+  SmartCoreAI.Comp, SmartCoreAI.Driver.OpenAI, SmartCoreAI.Driver.Gemini,
+  System.JSON.Types, System.JSON, SmartCoreAI.Types, SmartCoreAI.Exceptions,
+  SmartCoreAI.Mapping, SmartCoreAI.Driver.Models;
 
 type
   TForm1 = class(TdxForm)
@@ -84,8 +86,8 @@ type
     AlignmentConstraint1: TdxLayoutAlignmentConstraint;
     AlignmentConstraint2: TdxLayoutAlignmentConstraint;
     cxImageList1: TcxImageList;
-    OpenAIDriver: TAIOpenAIDriver;
-    GeminiDriver: TAIGeminiDriver;
+    AIConnection1: TAIConnection;
+    AIChatAgent1: TAIChatAgent;
     procedure FormCreate(Sender: TObject);
     procedure btnPasteToLayoutClick(Sender: TObject);
     procedure btnCopyForLayoutClick(Sender: TObject);
@@ -124,12 +126,10 @@ procedure TForm1.FormCreate(Sender: TObject);
 var
   Client: TdxAIChatClient;
 begin
-  // OpenAI
-  Client := TdxSmartCoreAIChatClient.Create(OpenAIDriver);
+  if AIChatAgent1.Model.IsEmpty then
+    AIChatAgent1.Model := 'gpt-5-nano';
 
-  // Google Gemini
-  // Client := TdxSmartCoreAIChatClient.Create(GeminiDriver);
-
+  Client := TdxSmartCoreAIChatClient.Create(AIChatAgent1);
   TdxAIChatClients.AddChatClient(Client);
 
   PopulateItemDescriptions;
