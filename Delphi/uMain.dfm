@@ -13,6 +13,7 @@ object Form1: TForm1
   Font.Name = 'Segoe UI'
   Font.Style = []
   OnCreate = FormCreate
+  OnDestroy = FormDestroy
   TextHeight = 15
   object dxLayoutControl1: TdxLayoutControl
     Left = 0
@@ -519,7 +520,6 @@ object Form1: TForm1
     end
   end
   object dxSkinController1: TdxSkinController
-    NativeStyle = False
     SkinName = 'WXI'
     Left = 304
     Top = 184
@@ -721,16 +721,18 @@ object Form1: TForm1
         Keywords = 'Edit;Copy'
       end>
   end
-  object OpenAIDriver: TAIOpenAIDriver
-    Params.Strings = (
-      'Model=gpt-4o-mini')
-    SynchronizeEvents = False
-    Left = 264
-    Top = 296
+  object AIConnection1: TAIConnection
+    DriverName = 'OpenAI'
+    Left = 256
+    Top = 288
   end
-  object GeminiDriver: TAIGeminiDriver
-    SynchronizeEvents = False
-    Left = 344
-    Top = 296
+  object AIChatAgent1: TAIChatAgent
+    Connection = AIConnection1
+    Tools.Functions = <>
+    Tools.Agents = <>
+    Tools.MCPServers = <>
+    Skills = <>
+    Left = 328
+    Top = 288
   end
 end

@@ -14,7 +14,9 @@ uses
   cxButtons, dxmdaset, dxAI,  dxAI.Commands.SmartPaste, dxBarBuiltInMenu,
   cxGridCustomPopupMenu, cxGridPopupMenu, System.ImageList, Vcl.ImgList,
   cxImageList, cxCurrencyEdit, dxCore, dxSkinsForm, dxForms, dxAI.Commands.Dialog,
-  SmartCoreAI.Driver.Gemini, SmartCoreAI.Types, SmartCoreAI.Driver.OpenAI;
+  SmartCoreAI.Comp, SmartCoreAI.Driver.OpenAI, SmartCoreAI.Driver.Gemini,
+  System.JSON.Types, System.JSON, SmartCoreAI.Types, SmartCoreAI.Exceptions,
+  SmartCoreAI.Mapping, SmartCoreAI.Driver.Models;
 
 type
   TForm1 = class(TdxForm)
@@ -84,14 +86,16 @@ type
     AlignmentConstraint1: TdxLayoutAlignmentConstraint;
     AlignmentConstraint2: TdxLayoutAlignmentConstraint;
     cxImageList1: TcxImageList;
-    OpenAIDriver: TAIOpenAIDriver;
-    GeminiDriver: TAIGeminiDriver;
+    AIConnection1: TAIConnection;
+    AIChatAgent1: TAIChatAgent;
     procedure FormCreate(Sender: TObject);
     procedure btnPasteToLayoutClick(Sender: TObject);
     procedure btnCopyForLayoutClick(Sender: TObject);
     procedure pmiPasteClick(Sender: TObject);
+    procedure FormDestroy(Sender: TObject);
   private
     { Private declarations }
+    FClient: TdxAIChatClient;
 
     procedure PopulateItemDescriptions;
     procedure GenerateData;
@@ -109,6 +113,23 @@ implementation
 uses
   DateUtils, Vcl.Clipbrd, dxSmartCoreAI;
 
+procedure TForm1.FormCreate(Sender: TObject);
+begin
+  if AIChatAgent1.Model.IsEmpty then
+    AIChatAgent1.Model := 'gpt-5-nano';
+
+  FClient := TdxSmartCoreAIChatClient.Create(AIChatAgent1);
+  TdxAIChatClients.AddChatClient(FClient);
+
+  PopulateItemDescriptions;
+  GenerateData;
+end;
+
+procedure TForm1.FormDestroy(Sender: TObject);
+begin
+  TdxAIChatClients.DeleteChatClient(FClient);
+end;
+
 procedure TForm1.btnCopyForLayoutClick(Sender: TObject);
 begin
   MemoSourceLayout.SelectAll;
@@ -118,22 +139,6 @@ end;
 procedure TForm1.btnPasteToLayoutClick(Sender: TObject);
 begin
   lgLayoutDestination.SmartPaste;
-end;
-
-procedure TForm1.FormCreate(Sender: TObject);
-var
-  Client: TdxAIChatClient;
-begin
-  // OpenAI
-  Client := TdxSmartCoreAIChatClient.Create(OpenAIDriver);
-
-  // Google Gemini
-  // Client := TdxSmartCoreAIChatClient.Create(GeminiDriver);
-
-  TdxAIChatClients.AddChatClient(Client);
-
-  PopulateItemDescriptions;
-  GenerateData;
 end;
 
 procedure TForm1.GenerateData;
