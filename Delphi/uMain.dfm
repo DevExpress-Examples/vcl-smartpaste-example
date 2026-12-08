@@ -13,6 +13,7 @@ object Form1: TForm1
   Font.Name = 'Segoe UI'
   Font.Style = []
   OnCreate = FormCreate
+  OnDestroy = FormDestroy
   TextHeight = 15
   object dxLayoutControl1: TdxLayoutControl
     Left = 0
